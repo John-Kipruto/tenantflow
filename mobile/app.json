@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "TenantFlow",
+    "slug": "tenantflow",
+    "version": "1.0.0",
+    "android": {
+      "package": "com.portfolio.tenantflow"
+    },
+    "ios": {
+      "bundleIdentifier": "com.portfolio.tenantflow"
+    }
+  }
+}

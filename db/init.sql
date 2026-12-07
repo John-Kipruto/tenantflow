@@ -1,0 +1,12 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE tenants(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),name text NOT NULL);
+CREATE TABLE users(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants(id),email text UNIQUE NOT NULL,password_hash text NOT NULL,role text NOT NULL CHECK(role IN ('ADMIN','MEMBER','REVIEWER')));
+CREATE TABLE audit(id bigserial PRIMARY KEY,tenant_id uuid NOT NULL REFERENCES tenants(id),actor_id uuid NOT NULL REFERENCES users(id),action text NOT NULL,details jsonb NOT NULL DEFAULT '{}',created_at timestamptz DEFAULT now());
+CREATE TABLE workflows(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants(id),created_by uuid NOT NULL REFERENCES users(id),title text NOT NULL,description text NOT NULL,status text NOT NULL DEFAULT 'DRAFT' CHECK(status IN ('DRAFT','SUBMITTED','APPROVED','REJECTED')),created_at timestamptz DEFAULT now());
+CREATE INDEX ON workflows(tenant_id,created_at DESC);
+CREATE TABLE subscriptions(tenant_id uuid PRIMARY KEY REFERENCES tenants(id),plan text NOT NULL DEFAULT 'FREE' CHECK(plan IN ('FREE','PRO')),updated_at timestamptz DEFAULT now());
+CREATE TABLE documents(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants(id),name text NOT NULL,content text NOT NULL,created_at timestamptz DEFAULT now());
+CREATE TABLE notifications(id bigserial PRIMARY KEY,tenant_id uuid NOT NULL REFERENCES tenants(id),message text NOT NULL,created_at timestamptz DEFAULT now());
+CREATE TABLE notification_outbox(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants(id),message text NOT NULL,queued_at timestamptz,created_at timestamptz DEFAULT now());
+ALTER TABLE notifications ADD COLUMN event_id uuid UNIQUE;
+CREATE TABLE tasks(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants(id),title text NOT NULL,assignee_id uuid REFERENCES users(id),status text NOT NULL DEFAULT 'OPEN' CHECK(status IN ('OPEN','DONE')),due_at date);
