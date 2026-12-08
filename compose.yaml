@@ -6,25 +6,25 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-local-demo-password}
       POSTGRES_DB: app
     volumes:
-    - data:/var/lib/postgresql/data
-    - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
       test:
-      - CMD-SHELL
-      - pg_isready -U app
+        - CMD-SHELL
+        - pg_isready -U app
       interval: 3s
       timeout: 3s
       retries: 20
   redis:
     image: redis:7-alpine
     command:
-    - redis-server
-    - --appendonly
-    - 'yes'
-    - --maxmemory-policy
-    - noeviction
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory-policy
+      - noeviction
     volumes:
-    - redis-data:/data
+      - redis-data:/data
   api:
     build: ./api
     environment:
@@ -38,13 +38,13 @@ services:
       redis:
         condition: service_started
     ports:
-    - 127.0.0.1:3301:3001
+      - 127.0.0.1:3301:3001
   web:
     build: ./web
     ports:
-    - 127.0.0.1:3300:3000
+      - 127.0.0.1:3300:3000
     depends_on:
-    - api
+      - api
 volumes:
   data: null
   redis-data: null
